@@ -23,14 +23,14 @@ df = load_data()
 pipeline = FinOpsOptimizationPipeline(df)
 
 st.title("⚡ FinOps Cloud Cost Optimization & AI Anomaly Engine")
-st.caption("Automated multi-cloud spend analytics, SQL transformation pipelines, and Groq-powered AI FinOps recommendations.")
+st.caption("Prototype running on generated sample billing data. All spend and savings figures are illustrative.")
 
 c1, c2, c3 = st.columns(3)
 with c1:
     st.metric("Total 30-Day Spend", f"${df['daily_cost_usd'].sum():,.2f}")
 with c2:
     savings = pipeline.get_savings_estimate()
-    st.metric("Potential Monthly Savings", f"${savings:,.2f}", delta="-28% waste")
+    st.metric("Potential Monthly Savings", f"${savings:,.2f}")
 with c3:
     st.metric("Monitored Cloud Resources", f"{len(df)} units")
 

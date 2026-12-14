@@ -6,19 +6,19 @@
 [![SQL Models](https://img.shields.io/badge/SQL-Transformations-blue.svg)](finops_transformations/models.sql)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **Automated multi-cloud billing telemetry ingestion pipeline, SQL transformation models for idle compute anomaly detection, FastAPI microservice, and Streamlit executive spend dashboard delivering up to 28% cloud cost reduction.**
+> **A prototype that flags underused cloud resources and estimates possible savings, with a FastAPI service and a Streamlit dashboard. It runs on generated sample billing data, not a real cloud account.**
 
 ---
 
-## 📌 Executive Summary
+## 📌 Summary
 
-As enterprise cloud infrastructure scales across GCP, AWS, and Azure, unmanaged compute instances, over-provisioned databases, and idle resources lead to significant cloud cost leakage.
+The project:
+1. **Generates sample billing data** for services such as Compute Engine, Spanner, BigQuery, AWS EC2 and Azure VMs.
+2. **Flags idle resources** running below 15% CPU.
+3. **Estimates possible savings** by assuming 70% of the spend on those resources could be cut. This is an assumption, not a measured result.
+4. **Shows the results** through a FastAPI service and a Streamlit dashboard, with optional recommendations from a Groq-hosted LLM.
 
-**FinOps Cost Optimization Engine** provides an automated data pipeline to:
-1. **Normalize Multi-Cloud Telemetry:** Ingests heterogeneous billing logs across Compute Engine (GCE), Spanner, BigQuery, AWS EC2, and Azure VMs.
-2. **Execute SQL Transformation Models:** Identifies underutilized instances (<15% CPU utilization) and evaluates rightsizing / shutdown opportunities.
-3. **Quantify Financial Impact:** Automatically calculates projected monthly and annualized savings.
-4. **FastAPI Microservice & Streamlit UI:** Delivers live REST API endpoints and executive spend analytics.
+Related SQL views are in `finops_transformations/models.sql`. The app itself does these calculations in Pandas.
 
 ---
 
@@ -26,11 +26,9 @@ As enterprise cloud infrastructure scales across GCP, AWS, and Azure, unmanaged 
 
 ```mermaid
 flowchart LR
-    A[GCP / AWS / Azure Billing Logs] -->|Python Ingestion Engine| B[src/data_gen.py / ETL]
-    B -->|Normalized Records| C[SQL Transformation Models (models.sql)]
-    C -->|Idle Anomaly Rules (<15% CPU)| D[Cost Optimization Pipeline]
-    D -->|REST Endpoints| E[FastAPI Microservice (api.py)]
-    D -->|Executive BI Views| F[Streamlit Dashboard (app.py)]
+    A["Sample data generator (src/data_gen.py)"] --> B["Pandas pipeline (src/pipeline.py)"]
+    B --> C["FastAPI service (api.py)"]
+    B --> D["Streamlit dashboard (app.py)"]
 ```
 
 ---
@@ -39,11 +37,10 @@ flowchart LR
 
 | Category | Technologies |
 |---|---|
-| **Data Pipelines & Processing** | Python 3.10+, Pandas, NumPy, ETL Pipelines |
-| **SQL & Data Modeling** | SQL Transformation Views, Aggregate Cost Models, DuckDB |
+| **Data Pipelines & Processing** | Python 3.10+, Pandas, NumPy |
+| **SQL & Data Modeling** | SQL views for idle resources and spend by environment |
 | **Backend & Microservices** | FastAPI, Uvicorn, RESTful OpenAPI |
 | **Frontend & Visualization** | Streamlit, Bar Charts, Metric Cards |
-| **Cloud Target Environments** | Google Cloud (BigQuery/GCE), AWS EC2, Azure VMs |
 
 ---
 
@@ -72,27 +69,9 @@ Interactive Swagger API documentation: `http://localhost:8002/docs`.
 
 ## 📡 API Reference
 
-### `GET /api/v1/finops/report`
-Generates comprehensive cost optimization and anomaly detection report.
-
-#### Response (200 OK):
-```json
-{
-  "status": "success",
-  "total_resources_evaluated": 200,
-  "idle_resources_count": 32,
-  "monthly_savings_usd": 30307.69,
-  "top_anomalies": [
-    {
-      "resource_id": "res_0042",
-      "service_name": "Compute Engine (GCE)",
-      "environment": "staging",
-      "cpu_utilization_pct": 6.4,
-      "daily_cost_usd": 380.50
-    }
-  ]
-}
-```
+- `GET /health`: service status
+- `GET /api/v1/costs/summary`: total spend, estimated savings and spend by service
+- `GET /api/v1/costs/idle-resources?threshold_cpu=15`: resources below the CPU threshold
 
 ---
 

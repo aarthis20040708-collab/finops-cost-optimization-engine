@@ -32,7 +32,7 @@ class FinOpsOptimizationPipeline:
         idle_df = self.get_idle_resources(threshold_cpu)
         if idle_df.empty:
             return 0.0
-        return float(idle_df["daily_cost_usd"].sum() * 0.70 * 30)
+        return float(idle_df["daily_cost_usd"].sum() * 0.70)
 
     def get_ai_recommendation(self, idle_count: int, monthly_savings: float) -> str:
         """
